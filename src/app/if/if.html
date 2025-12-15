@@ -1,0 +1,249 @@
+<!-- 
+  ============================================================================
+  Control Flow Syntax - Professional Examples
+  ============================================================================
+  
+  This template demonstrates the modern control flow syntax introduced in Angular 17+
+  which replaces the older *ngIf structural directive.
+  
+  Benefits of new syntax over *ngIf:
+  - More readable and intuitive syntax
+  - Better performance (built-in control flow)
+  - Improved type narrowing
+  - No need to import CommonModule
+  
+  See: https://angular.dev/guide/templates/control-flow
+-->
+
+<div class="if-examples-container">
+  <h2>Control Flow Examples</h2>
+
+  <!-- ========================================================================
+       Example 1: Simple Boolean Condition
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>1. Simple Boolean Condition</h3>
+    <p class="description">Basic usage with a boolean signal. This is the most common pattern.</p>
+
+    <!-- 
+      Best Practice: Call signal functions with () to get their value
+      Signals are functions that return their current value when called
+    -->
+    @if (isVisible()) {
+    <div class="success-message">
+      ✅ Content is visible! This demonstrates basic conditional rendering.
+    </div>
+    } @else {
+    <div class="info-message">ℹ️ Content is hidden. Click the button to toggle visibility.</div>
+    }
+
+    <button (click)="toggleVisibility()" class="btn-primary">Toggle Visibility</button>
+  </section>
+
+  <!-- ========================================================================
+       Example 2: Authentication State
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>2. Authentication & User State</h3>
+    <p class="description">
+      Real-world example: Conditional rendering based on authentication status. This pattern is
+      commonly used for protected content.
+    </p>
+
+    @if (isAuthenticated()) {
+    <!-- Authenticated user view -->
+    <div class="user-panel">
+      <div class="user-info">
+        <strong>Welcome back, {{ currentUser()?.name }}!</strong>
+        <span class="user-role">Role: {{ currentUser()?.role }}</span>
+      </div>
+
+      <!-- 
+          Nested &commat;if: Check for admin permissions
+          Best Practice: Use computed signals for derived state
+        -->
+      @if (hasAdminPermissions()) {
+      <div class="admin-panel">🔐 Admin Panel Access Granted</div>
+      }
+
+      <button (click)="logout()" class="btn-secondary">Logout</button>
+    </div>
+    } @else {
+    <!-- Guest user view -->
+    <div class="guest-panel">
+      <p>Please log in to access your account.</p>
+      <button (click)="login()" class="btn-primary">Login</button>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 3: Loading States (Multiple Conditions)
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>3. Loading States Pattern</h3>
+    <p class="description">
+      Professional pattern for handling async operations with loading, success, and error states.
+      This is essential for any data-fetching scenario.
+    </p>
+
+    <!-- 
+      Best Practice: Handle all possible states in order of priority
+      Order: Loading → Error → Success → Initial
+    -->
+    @if (isLoading()) {
+    <!-- Loading state -->
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading data...</p>
+    </div>
+    } @else if (hasError()) {
+    <!-- Error state -->
+    <div class="error-message">
+      ❌ Failed to load data. Please try again.
+      <button (click)="fetchData()" class="btn-secondary">Retry</button>
+    </div>
+    } @else if (dataLoaded()) {
+    <!-- Success state -->
+    <div class="success-message">✅ Data loaded successfully!</div>
+    } @else {
+    <!-- Initial state -->
+    <div class="initial-state">
+      <p>Click the button to fetch data.</p>
+    </div>
+    } @if (!isLoading()) {
+    <button (click)="fetchData()" class="btn-primary">Fetch Data</button>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 4: Feature Flags
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>4. Feature Flags</h3>
+    <p class="description">
+      Use conditional rendering for feature toggles and gradual feature rollouts. Essential for A/B
+      testing and beta features.
+    </p>
+
+    <div class="feature-toggle">
+      <label>
+        <input type="checkbox" [checked]="betaFeaturesEnabled()" (change)="toggleBetaFeatures()" />
+        Enable Beta Features
+      </label>
+    </div>
+
+    @if (betaFeaturesEnabled()) {
+    <div class="beta-features">
+      <h4>🚀 Beta Features</h4>
+      <ul>
+        <li>Advanced Analytics Dashboard</li>
+        <li>AI-Powered Recommendations</li>
+        <li>Real-time Collaboration</li>
+      </ul>
+    </div>
+    } @else {
+    <div class="info-message">Enable beta features to access experimental functionality.</div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 5: Complex Conditions with Computed Signals
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>5. Complex Conditions</h3>
+    <p class="description">
+      Using computed signals for complex business logic. Best Practice: Keep template logic simple,
+      move complexity to component.
+    </p>
+
+    <!-- 
+      Good Practice: Use computed signals for complex conditions
+      This keeps the template clean and logic testable
+    -->
+    @if (canAccessPremiumContent()) {
+    <div class="premium-content">
+      <h4>💎 Premium Content</h4>
+      <p>You have access to premium features because you are:</p>
+      <ul>
+        <li>✅ Authenticated</li>
+        <li>✅ Admin user</li>
+        <li>✅ Not in a loading state</li>
+      </ul>
+    </div>
+    } @else {
+    <div class="info-message">Premium content requires authentication and admin privileges.</div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 6: Numeric Conditions
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>6. Numeric Conditions</h3>
+    <p class="description">
+      Conditional rendering based on numeric values. Common for cart items, notifications, etc.
+    </p>
+
+    <div class="item-counter">
+      <button (click)="removeItem()" class="btn-secondary">-</button>
+      <span class="count">{{ itemCount() }}</span>
+      <button (click)="addItem()" class="btn-primary">+</button>
+    </div>
+
+    <!-- 
+      Multiple &commat;else if for different numeric ranges
+      Best Practice: Order conditions from most specific to least specific
+    -->
+    @if (itemCount() === 0) {
+    <div class="info-message">Your cart is empty. Add some items!</div>
+    } @else if (itemCount() === 1) {
+    <div class="success-message">You have 1 item in your cart.</div>
+    } @else if (itemCount() < 5) {
+    <div class="success-message">You have {{ itemCount() }} items in your cart.</div>
+    } @else {
+    <div class="warning-message">⚠️ You have {{ itemCount() }} items. Consider checking out!</div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 7: Null/Undefined Checks
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>7. Null Safety</h3>
+    <p class="description">
+      Using conditional blocks for null/undefined checks with type narrowing. Angular's control flow
+      provides automatic type narrowing in the block.
+    </p>
+
+    @if (currentUser(); as user) {
+    <!-- 
+        Type Narrowing: Inside this block, 'user' is guaranteed to be non-null
+        This is safer than using the optional chaining operator everywhere
+      -->
+    <div class="user-details">
+      <p><strong>Name:</strong> {{ user.name }}</p>
+      <p><strong>Role:</strong> {{ user.role }}</p>
+    </div>
+    } @else {
+    <div class="info-message">No user data available. Please log in.</div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Best Practices Summary
+       ======================================================================== -->
+  <section class="example-section best-practices">
+    <h3>📚 Best Practices Summary</h3>
+    <ul>
+      <li>✅ Always call signals with () to get their value</li>
+      <li>✅ Use computed() for complex or derived conditions</li>
+      <li>✅ Handle all states: loading, error, success, empty</li>
+      <li>✅ Keep template logic simple, move complexity to component</li>
+      <li>✅ Use control flow with 'as' syntax for type narrowing</li>
+      <li>✅ Order conditions from most specific to least specific</li>
+      <li>✅ Prefer new control flow over *ngIf in Angular 17+ projects</li>
+      <li>✅ Use feature flags for gradual rollouts</li>
+    </ul>
+  </section>
+</div>
