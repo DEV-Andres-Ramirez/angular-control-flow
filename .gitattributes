@@ -1,0 +1,53 @@
+# --- Global Standardization ---
+* text=auto eol=lf
+
+# --- Text Files (Normalized to LF) ---
+*.ts     text
+*.tsx    text
+*.js     text
+*.jsx    text
+*.html   text
+*.scss   text
+*.css    text
+*.json   text
+*.md     text
+*.yml    text
+*.yaml   text
+*.env    text
+*.txt    text
+*.graphql text
+*.gql    text
+
+# --- Configuration Files ---
+*.editorconfig text
+*.gitignore    text
+*.gitattributes text
+
+# --- Angular Files ---
+angular.json text
+tsconfig*.json text
+
+# --- Binaries (Never Touch) ---
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.svg   binary
+*.webp  binary
+*.avif  binary
+
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.tar   binary
+
+# --- Other Useful Binaries ---
+*.mp4   binary
+*.mp3   binary
+*.mov   binary
