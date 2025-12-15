@@ -1,0 +1,516 @@
+<!--
+  ============================================================================
+  Advanced Defer Control Flow Syntax - Professional Examples
+  ============================================================================
+
+  This template demonstrates the advanced @defer syntax introduced in Angular 17+
+  for lazy loading components and improving initial page load performance.
+
+  Key Concepts:
+  - @defer: Main block containing the deferred content
+  - @placeholder: Content shown before defer triggers
+  - @loading: Content shown while deferred content is loading
+  - @error: Content shown if loading fails
+
+  Triggers:
+  - when: Conditional trigger based on expression
+  - on idle: Loads when browser is idle
+  - on viewport: Loads when element enters viewport
+  - on interaction: Loads on user interaction (click, focus, etc.)
+  - on hover: Loads when user hovers over element
+  - on timer: Loads after specified time
+  - on immediate: Loads immediately (for prefetching)
+
+  See: https://angular.dev/guide/defer
+-->
+
+<div class="defer-examples-container">
+  <h2>Advanced Defer Control Flow Examples</h2>
+
+  <!-- ========================================================================
+       Example 1: Conditional Defer (when trigger)
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>1. Conditional Defer (when trigger)</h3>
+    <p class="description">
+      Defers loading until a specific condition is met. Useful for data-dependent components.
+    </p>
+
+    <button (click)="toggleDataReady()" class="btn-primary">
+      {{ dataReady() ? 'Hide' : 'Load' }} Content
+    </button>
+
+    <!--
+      when trigger: Defers until the expression evaluates to true
+      Best Practice: Use for data-dependent components
+    -->
+    @defer (when dataReady()) {
+    <div class="content-box success">
+      <h4>✅ Data Loaded Successfully</h4>
+      <p>This content was deferred until the data was ready.</p>
+      <p class="meta">Loaded at: {{ getCurrentTimeString() }}</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder">
+      <p>⏳ Waiting for data to be ready...</p>
+      <p class="hint">Click the button above to load the content</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 2: Idle Trigger
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>2. Browser Idle Trigger</h3>
+    <p class="description">
+      Loads when the browser is idle. Perfect for non-critical content like analytics or ads.
+    </p>
+
+    <!--
+      on idle: Defers until browser is idle (using requestIdleCallback)
+      Best Practice: Use for non-critical content that shouldn't block initial render
+    -->
+    @defer (on idle) {
+    <div class="content-box info">
+      <h4>🎯 Analytics Component Loaded</h4>
+      <p>This loaded when the browser had idle time.</p>
+      <p class="meta">Perfect for: Analytics scripts, ads, social media widgets</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder">
+      <p>📊 Analytics will load when browser is idle...</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 3: Viewport Trigger
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>3. Viewport Trigger (Lazy Loading)</h3>
+    <p class="description">
+      Loads when the element enters the viewport. Essential for below-the-fold content.
+    </p>
+
+    <div class="spacer">Scroll down to see the content load ⬇️</div>
+
+    <!--
+      on viewport: Defers until element enters viewport (using IntersectionObserver)
+      Best Practice: Use for below-the-fold content, images, heavy components
+    -->
+    @defer (on viewport) {
+    <div class="content-box success">
+      <h4>👁️ Viewport Content Loaded</h4>
+      <p>This loaded when it entered your viewport!</p>
+      <p class="meta">Perfect for: Images, videos, charts below the fold</p>
+    </div>
+    } @placeholder (minimum 500ms) {
+    <!--
+        minimum parameter: Ensures placeholder shows for at least 500ms
+        Prevents flickering for fast loads
+      -->
+    <div class="content-box placeholder skeleton">
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line short"></div>
+      <div class="skeleton-line"></div>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 4: Interaction Trigger
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>4. Interaction Trigger</h3>
+    <p class="description">
+      Loads on user interaction (click, focus, keydown). Great for interactive widgets.
+    </p>
+
+    <!--
+      on interaction: Defers until user interacts with the placeholder
+      Best Practice: Use for expandable sections, modals, tooltips
+    -->
+    @defer (on interaction) {
+    <div class="content-box success">
+      <h4>🎮 Interactive Content Loaded</h4>
+      <p>This loaded because you interacted with it!</p>
+      <p class="meta">Perfect for: Expandable sections, modals, complex forms</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder interactive">
+      <p>👆 Click or tap here to load the content</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 5: Hover Trigger
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>5. Hover Trigger</h3>
+    <p class="description">
+      Loads when user hovers over the element. Perfect for tooltips and previews.
+    </p>
+
+    <!--
+      on hover: Defers until user hovers over the placeholder
+      Best Practice: Use for tooltips, previews, dropdown menus
+    -->
+    @defer (on hover) {
+    <div class="content-box success">
+      <h4>🖱️ Hover Content Loaded</h4>
+      <p>This loaded when you hovered over it!</p>
+      <p class="meta">Perfect for: Tooltips, image previews, dropdown menus</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder hoverable">
+      <p>🖱️ Hover over this to load the content</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 6: Timer Trigger
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>6. Timer Trigger</h3>
+    <p class="description">
+      Loads after a specified time delay. Useful for delayed notifications or tips.
+    </p>
+
+    <!--
+      on timer: Defers for specified duration (2000ms = 2 seconds)
+      Best Practice: Use for delayed notifications, tips, or timed content
+    -->
+    @defer (on timer(2000ms)) {
+    <div class="content-box info">
+      <h4>⏰ Timer Content Loaded</h4>
+      <p>This loaded after 2 seconds!</p>
+      <p class="meta">Perfect for: Delayed notifications, tips, timed promotions</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder">
+      <p>⏳ This will load in 2 seconds...</p>
+      <div class="timer-bar"></div>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 7: Loading States with Timing
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>7. Loading States</h3>
+    <p class="description">Demonstrates loading block with timing parameters for smooth UX.</p>
+
+    <!--
+      @loading block: Shown while deferred content is loading
+      after parameter: Delays showing loading indicator (prevents flash for fast loads)
+      minimum parameter: Ensures loading shows for at least specified time
+    -->
+    @defer (on interaction) {
+    <div class="content-box success">
+      <h4>✨ Content Loaded with Loading State</h4>
+      <p>Notice the smooth loading transition!</p>
+    </div>
+    } @loading (after 100ms; minimum 500ms) {
+    <!--
+        after 100ms: Only show loading if it takes longer than 100ms
+        minimum 500ms: Show loading for at least 500ms to prevent flicker
+      -->
+    <div class="content-box loading">
+      <div class="spinner"></div>
+      <p>Loading content...</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder interactive">
+      <p>👆 Click to load with loading state</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 8: Error Handling
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>8. Error Handling</h3>
+    <p class="description">
+      Demonstrates error block for graceful error handling with retry functionality.
+    </p>
+
+    <button (click)="loadErrorProneComponent()" class="btn-primary">
+      Load Component (50% chance of error)
+    </button>
+
+    <!--
+      @error block: Shown if deferred content fails to load
+      Best Practice: Always provide error handling for better UX
+    -->
+    @defer (when errorProneComponentState().isLoading || !errorProneComponentState().hasError &&
+    errorProneComponentState().loadedAt !== null) {
+    <div class="content-box success">
+      <h4>✅ Component Loaded Successfully</h4>
+      <p>The component loaded without errors!</p>
+      @if (errorProneComponentState().loadedAt) {
+      <p class="meta">Loaded at: {{ errorProneComponentState().loadedAt!.toLocaleTimeString() }}</p>
+      }
+    </div>
+    } @loading {
+    <div class="content-box loading">
+      <div class="spinner"></div>
+      <p>Loading component...</p>
+    </div>
+    } @error {
+    <!--
+        Error state with retry functionality
+        Best Practice: Provide clear error messages and retry options
+      -->
+    <div class="content-box error">
+      <h4>❌ Failed to Load Component</h4>
+      <p>{{ errorProneComponentState().errorMessage }}</p>
+      <button (click)="retryErrorProneComponent()" class="btn-retry">🔄 Retry</button>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder">
+      <p>Click the button above to attempt loading</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 9: Prefetching Strategy
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>9. Prefetching Strategy</h3>
+    <p class="description">
+      Prefetches content on idle, displays on interaction for instant loading.
+    </p>
+
+    <!--
+      prefetch on idle: Downloads the component when browser is idle
+      on interaction: Displays the component when user interacts
+      Best Practice: Prefetch heavy components for perceived instant loading
+    -->
+    @defer (on interaction; prefetch on idle) {
+    <div class="content-box success">
+      <h4>⚡ Prefetched Content</h4>
+      <p>This was prefetched on idle and displayed instantly on interaction!</p>
+      <p class="meta">Perfect for: Heavy components that need instant display</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder interactive">
+      <p>👆 Click to see instant loading (prefetched on idle)</p>
+      <p class="hint">This content was already downloaded in the background</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 10: Multiple Triggers Combined
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>10. Multiple Triggers</h3>
+    <p class="description">Combines multiple triggers for flexible loading strategies.</p>
+
+    <!--
+      Multiple triggers: Component loads on whichever trigger fires first
+      Best Practice: Combine triggers for optimal UX
+    -->
+    @defer (on hover, interaction, timer(5000ms)) {
+    <div class="content-box success">
+      <h4>🎯 Multi-Trigger Content</h4>
+      <p>This loaded on hover, interaction, OR after 5 seconds!</p>
+      <p class="meta">Whichever happened first triggered the load</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder hoverable">
+      <p>Hover, click, or wait 5 seconds to load</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 11: Image Gallery (Real-World Example)
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>11. Lazy-Loaded Image Gallery</h3>
+    <p class="description">Real-world example: Image gallery with viewport-based lazy loading.</p>
+
+    <div class="gallery-grid">
+      @for (image of images(); track image.id) {
+      <div class="gallery-item">
+        <!--
+            Each image defers loading until it enters viewport
+            Best Practice: Lazy load images to reduce initial page weight
+          -->
+        @defer (on viewport) {
+        <img
+          [src]="image.url"
+          [alt]="image.title"
+          (load)="markImageLoaded(image.id)"
+          class="gallery-image"
+        />
+        <div class="image-title">{{ image.title }}</div>
+        } @loading {
+        <div class="image-loading">
+          <div class="spinner-small"></div>
+        </div>
+        } @placeholder {
+        <div class="image-placeholder">
+          <div class="placeholder-icon">🖼️</div>
+          <p>{{ image.title }}</p>
+        </div>
+        } @error {
+        <div class="image-error">
+          <p>❌ Failed to load</p>
+        </div>
+        }
+      </div>
+      }
+    </div>
+
+    <div class="gallery-stats">
+      <p>Loaded: {{ loadedImagesCount() }} / {{ images().length }} images</p>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="loadingProgress()"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 12: Heavy Component (Chart/Dashboard)
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>12. Heavy Component (Chart)</h3>
+    <p class="description">Defers loading of heavy components like charts until they're needed.</p>
+
+    <!--
+      Defer heavy components to reduce initial bundle size
+      Best Practice: Defer charts, rich text editors, video players
+    -->
+    @defer (on viewport) {
+    <div class="chart-container">
+      <h4>📊 Sales Chart</h4>
+      <div class="chart-placeholder-content">
+        <div class="chart-bars">
+          @for (value of chartData().values; track $index) {
+          <div class="chart-bar">
+            <div class="bar-fill" [style.height.%]="value"></div>
+            <div class="bar-label">{{ chartData().labels[$index] }}</div>
+          </div>
+          }
+        </div>
+      </div>
+      <p class="meta">This heavy chart component was deferred until visible</p>
+    </div>
+    } @loading (minimum 300ms) {
+    <div class="chart-loading">
+      <div class="spinner"></div>
+      <p>Loading chart data...</p>
+    </div>
+    } @placeholder {
+    <div class="chart-placeholder">
+      <div class="chart-skeleton">
+        <div class="skeleton-bar"></div>
+        <div class="skeleton-bar"></div>
+        <div class="skeleton-bar"></div>
+        <div class="skeleton-bar"></div>
+        <div class="skeleton-bar"></div>
+        <div class="skeleton-bar"></div>
+      </div>
+      <p>Chart will load when visible</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 13: Analytics Component
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>13. Analytics/Tracking (on immediate)</h3>
+    <p class="description">
+      Loads immediately but doesn't block critical content. Perfect for analytics.
+    </p>
+
+    <!--
+      on immediate: Loads as soon as possible without blocking
+      Best Practice: Use for analytics, tracking, non-critical scripts
+    -->
+    @defer (on immediate) {
+    <div class="content-box info">
+      <h4>📈 Analytics Loaded</h4>
+      <p>Analytics script loaded immediately without blocking page render.</p>
+      <p class="meta">Status: {{ analyticsLoaded() ? 'Active' : 'Initializing' }}</p>
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder">
+      <p>Initializing analytics...</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Example 14: Nested Defer Blocks
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>14. Nested Defer Blocks</h3>
+    <p class="description">Demonstrates nesting defer blocks for progressive enhancement.</p>
+
+    @defer (on interaction) {
+    <div class="content-box">
+      <h4>🎁 First Level Content</h4>
+      <p>This loaded on interaction.</p>
+
+      <!--
+          Nested defer: Load additional content progressively
+          Best Practice: Use for progressive disclosure of complex UIs
+        -->
+      @defer (on hover) {
+      <div class="nested-content">
+        <h5>🎁 Second Level Content</h5>
+        <p>This loaded when you hovered over the first level!</p>
+      </div>
+      } @placeholder {
+      <div class="nested-placeholder">
+        <p>Hover to load more details...</p>
+      </div>
+      }
+    </div>
+    } @placeholder {
+    <div class="content-box placeholder interactive">
+      <p>👆 Click to load first level</p>
+    </div>
+    }
+  </section>
+
+  <!-- ========================================================================
+       Best Practices Summary
+       ======================================================================== -->
+  <section class="example-section best-practices">
+    <h3>📚 Best Practices Summary</h3>
+    <ul>
+      <li>✅ Always provide placeholder for better UX</li>
+      <li>✅ Use minimum times to prevent content flashing</li>
+      <li>✅ Handle errors gracefully with error block</li>
+      <li>✅ Combine triggers for optimal loading strategies</li>
+      <li>✅ Prefetch on idle for perceived instant loading</li>
+      <li>✅ Use skeleton loaders for content-aware placeholders</li>
+      <li>✅ Defer heavy components (charts, editors, videos)</li>
+      <li>✅ Defer below-the-fold content with viewport trigger</li>
+      <li>✅ Defer analytics and tracking scripts</li>
+      <li>✅ Use after parameter to prevent loading flash</li>
+      <li>✅ Track loading states for analytics and debugging</li>
+      <li>✅ Test on slow networks to verify UX</li>
+    </ul>
+
+    <div class="performance-tip">
+      <h4>💡 Performance Impact</h4>
+      <p>
+        Deferrable views can reduce initial bundle size by 30-70% by lazy loading components only
+        when needed. This significantly improves Time to Interactive (TTI) and First Contentful
+        Paint (FCP) metrics.
+      </p>
+    </div>
+  </section>
+</div>
