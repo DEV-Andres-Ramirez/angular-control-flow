@@ -1,0 +1,686 @@
+<!--
+  ============================================================================
+  Switch Control Flow Syntax - Professional Examples
+  ============================================================================
+
+  This template demonstrates the modern switch syntax introduced in Angular 17+
+  which replaces complex if-else chains and provides cleaner conditional rendering.
+
+  Benefits of switch over multiple if-else:
+  - More readable for multiple conditions
+  - Better performance (optimized by Angular)
+  - Cleaner syntax than nested if-else
+  - Type-safe when used with union types
+  - Mandatory default case for safety
+
+  See: https://angular.dev/guide/templates/control-flow#switch-block
+-->
+
+<div class="switch-examples-container">
+  <h2>Switch Control Flow Examples</h2>
+
+  <!-- ========================================================================
+       Example 1: Theme Selection
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>1. Theme Selection</h3>
+    <p class="description">
+      Common use case: Application theme switcher. The switch block provides clean conditional
+      rendering based on the selected theme.
+    </p>
+
+    <!-- Theme Selector Buttons -->
+    <div class="theme-selector">
+      @for (theme of themes; track theme) {
+      <button (click)="setTheme(theme)" [class.active]="currentTheme() === theme" class="btn-theme">
+        {{ theme | titlecase }}
+      </button>
+      }
+    </div>
+
+    <!--
+      Switch Block: Renders different content based on currentTheme value
+      Best Practice: Always include a default case for unexpected values
+    -->
+    @switch (currentTheme()) { @case ('light') {
+    <div class="theme-preview light-theme">
+      <div class="theme-icon">☀️</div>
+      <h4>Light Theme</h4>
+      <p>{{ themeDescription() }}</p>
+      <div class="theme-colors">
+        <span class="color-box" style="background: #ffffff"></span>
+        <span class="color-box" style="background: #f5f5f5"></span>
+        <span class="color-box" style="background: #1976d2"></span>
+      </div>
+    </div>
+    } @case ('dark') {
+    <div class="theme-preview dark-theme">
+      <div class="theme-icon">🌙</div>
+      <h4>Dark Theme</h4>
+      <p>{{ themeDescription() }}</p>
+      <div class="theme-colors">
+        <span class="color-box" style="background: #121212"></span>
+        <span class="color-box" style="background: #1e1e1e"></span>
+        <span class="color-box" style="background: #bb86fc"></span>
+      </div>
+    </div>
+    } @case ('auto') {
+    <div class="theme-preview auto-theme">
+      <div class="theme-icon">🔄</div>
+      <h4>Auto Theme</h4>
+      <p>{{ themeDescription() }}</p>
+      <div class="theme-colors">
+        <span
+          class="color-box"
+          style="background: linear-gradient(to right, #ffffff, #121212)"
+        ></span>
+      </div>
+    </div>
+    } @default {
+    <!--
+          Default case: Handles unexpected values
+          Best Practice: Always provide a default case for robustness
+        -->
+    <div class="theme-preview default-theme">
+      <p>Unknown theme selected</p>
+    </div>
+    } }
+  </section>
+
+  <!-- ========================================================================
+       Example 2: User Role & Permissions
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>2. Role-Based Access Control (RBAC)</h3>
+    <p class="description">
+      Real-world example: Displaying different UI based on user roles. This is essential for admin
+      dashboards and multi-tenant applications.
+    </p>
+
+    <!-- Role Selector -->
+    <div class="role-selector">
+      @for (role of roles; track role) {
+      <button (click)="setRole(role)" [class.active]="userRole() === role" class="btn-role">
+        {{ role | titlecase }}
+      </button>
+      }
+    </div>
+
+    <!--
+      Switch based on user role
+      Each role gets different permissions and UI
+    -->
+    @switch (userRole()) { @case ('admin') {
+    <div class="role-card admin-card">
+      <div class="role-header">
+        <span class="role-icon">👑</span>
+        <h4>Administrator</h4>
+      </div>
+      <div class="role-description">
+        <p>Full system access with all permissions</p>
+      </div>
+      <div class="permissions-list">
+        <h5>Permissions:</h5>
+        <ul>
+          <li class="permission-granted">✅ Create content</li>
+          <li class="permission-granted">✅ Edit content</li>
+          <li class="permission-granted">✅ Delete content</li>
+          <li class="permission-granted">✅ View content</li>
+          <li class="permission-granted">✅ Manage users</li>
+        </ul>
+      </div>
+    </div>
+    } @case ('editor') {
+    <div class="role-card editor-card">
+      <div class="role-header">
+        <span class="role-icon">✏️</span>
+        <h4>Editor</h4>
+      </div>
+      <div class="role-description">
+        <p>Can create and edit content</p>
+      </div>
+      <div class="permissions-list">
+        <h5>Permissions:</h5>
+        <ul>
+          <li class="permission-granted">✅ Create content</li>
+          <li class="permission-granted">✅ Edit content</li>
+          <li class="permission-denied">❌ Delete content</li>
+          <li class="permission-granted">✅ View content</li>
+          <li class="permission-denied">❌ Manage users</li>
+        </ul>
+      </div>
+    </div>
+    } @case ('viewer') {
+    <div class="role-card viewer-card">
+      <div class="role-header">
+        <span class="role-icon">👁️</span>
+        <h4>Viewer</h4>
+      </div>
+      <div class="role-description">
+        <p>Read-only access to content</p>
+      </div>
+      <div class="permissions-list">
+        <h5>Permissions:</h5>
+        <ul>
+          <li class="permission-denied">❌ Create content</li>
+          <li class="permission-denied">❌ Edit content</li>
+          <li class="permission-denied">❌ Delete content</li>
+          <li class="permission-granted">✅ View content</li>
+          <li class="permission-denied">❌ Manage users</li>
+        </ul>
+      </div>
+    </div>
+    } @case ('guest') {
+    <div class="role-card guest-card">
+      <div class="role-header">
+        <span class="role-icon">🚶</span>
+        <h4>Guest</h4>
+      </div>
+      <div class="role-description">
+        <p>Limited access - please sign in for more features</p>
+      </div>
+      <div class="permissions-list">
+        <h5>Permissions:</h5>
+        <ul>
+          <li class="permission-denied">❌ Create content</li>
+          <li class="permission-denied">❌ Edit content</li>
+          <li class="permission-denied">❌ Delete content</li>
+          <li class="permission-denied">❌ View content</li>
+          <li class="permission-denied">❌ Manage users</li>
+        </ul>
+      </div>
+    </div>
+    } @default {
+    <div class="role-card default-card">
+      <p>Unknown role</p>
+    </div>
+    } }
+  </section>
+
+  <!-- ========================================================================
+       Example 3: Notification Types
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>3. Notification System</h3>
+    <p class="description">
+      Toast/alert notification system with different styles based on type. Common in all modern
+      applications.
+    </p>
+
+    <!-- Notification Type Selector -->
+    <div class="notification-selector">
+      @for (type of notificationTypes; track type) {
+      <button
+        (click)="setNotificationType(type)"
+        [class.active]="notificationType() === type"
+        class="btn-notification"
+      >
+        {{ type | titlecase }}
+      </button>
+      }
+    </div>
+
+    <!--
+      Switch for different notification styles
+      Each type has different colors, icons, and styling
+    -->
+    @switch (notificationType()) { @case ('success') {
+    <div class="notification success-notification">
+      <span class="notification-icon">✅</span>
+      <div class="notification-content">
+        <h4>Success</h4>
+        <p>Operation completed successfully!</p>
+      </div>
+    </div>
+    } @case ('error') {
+    <div class="notification error-notification">
+      <span class="notification-icon">❌</span>
+      <div class="notification-content">
+        <h4>Error</h4>
+        <p>Something went wrong. Please try again.</p>
+      </div>
+    </div>
+    } @case ('warning') {
+    <div class="notification warning-notification">
+      <span class="notification-icon">⚠️</span>
+      <div class="notification-content">
+        <h4>Warning</h4>
+        <p>Please review your action before proceeding.</p>
+      </div>
+    </div>
+    } @case ('info') {
+    <div class="notification info-notification">
+      <span class="notification-icon">ℹ️</span>
+      <div class="notification-content">
+        <h4>Information</h4>
+        <p>Here's some helpful information for you.</p>
+      </div>
+    </div>
+    } @default {
+    <div class="notification default-notification">
+      <p>Unknown notification type</p>
+    </div>
+    } }
+  </section>
+
+  <!-- ========================================================================
+       Example 4: Payment Method Selection
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>4. Payment Method</h3>
+    <p class="description">
+      E-commerce checkout flow showing different payment forms based on selected method.
+    </p>
+
+    <!-- Payment Method Selector -->
+    <div class="payment-selector">
+      @for (method of paymentMethods; track method) {
+      <button
+        (click)="setPaymentMethod(method)"
+        [class.active]="paymentMethod() === method"
+        class="btn-payment"
+      >
+        {{ method | titlecase }}
+      </button>
+      }
+    </div>
+
+    <!--
+      Switch for payment method forms
+      Each method requires different input fields
+    -->
+    @switch (paymentMethod()) { @case ('credit-card') {
+    <div class="payment-form">
+      <h4>💳 Credit Card</h4>
+      <div class="form-fields">
+        <input type="text" placeholder="Card Number" class="form-input" />
+        <input type="text" placeholder="Cardholder Name" class="form-input" />
+        <div class="form-row">
+          <input type="text" placeholder="MM/YY" class="form-input" />
+          <input type="text" placeholder="CVV" class="form-input" />
+        </div>
+      </div>
+      <p class="processing-time">Processing time: {{ processingTime() }}</p>
+    </div>
+    } @case ('paypal') {
+    <div class="payment-form">
+      <h4>🅿️ PayPal</h4>
+      <div class="form-fields">
+        <p>You will be redirected to PayPal to complete your payment.</p>
+        <button class="btn-primary">Continue to PayPal</button>
+      </div>
+      <p class="processing-time">Processing time: {{ processingTime() }}</p>
+    </div>
+    } @case ('bank-transfer') {
+    <div class="payment-form">
+      <h4>🏦 Bank Transfer</h4>
+      <div class="form-fields">
+        <p><strong>Bank Details:</strong></p>
+        <p>Account: 1234-5678-9012</p>
+        <p>Routing: 987654321</p>
+        <p>Reference: Your Order ID</p>
+      </div>
+      <p class="processing-time">Processing time: {{ processingTime() }}</p>
+    </div>
+    } @case ('crypto') {
+    <div class="payment-form">
+      <h4>₿ Cryptocurrency</h4>
+      <div class="form-fields">
+        <p>Send payment to:</p>
+        <code class="crypto-address">1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa</code>
+        <p>Accepted: BTC, ETH, USDT</p>
+      </div>
+      <p class="processing-time">Processing time: {{ processingTime() }}</p>
+    </div>
+    } @default {
+    <div class="payment-form">
+      <p>Please select a payment method</p>
+    </div>
+    } }
+  </section>
+
+  <!-- ========================================================================
+       Example 5: Order Status Workflow
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>5. Order Status Tracking</h3>
+    <p class="description">
+      Order tracking system with different states and available actions. Shows workflow progression.
+    </p>
+
+    <!-- Status Selector -->
+    <div class="status-selector">
+      @for (status of orderStatuses; track status) {
+      <button
+        (click)="setOrderStatus(status)"
+        [class.active]="orderStatus() === status"
+        class="btn-status"
+      >
+        {{ status | titlecase }}
+      </button>
+      }
+    </div>
+
+    <!--
+      Switch for order status display
+      Each status shows different information and actions
+    -->
+    @switch (orderStatus()) { @case ('pending') {
+    <div class="status-card status-pending">
+      <div class="status-icon">⏳</div>
+      <h4>Order Pending</h4>
+      <p>Your order is waiting to be processed.</p>
+      <div class="status-actions">
+        <p><strong>Available Actions:</strong></p>
+        @for (action of nextActions(); track action) {
+        <button class="btn-action">{{ action }}</button>
+        }
+      </div>
+    </div>
+    } @case ('processing') {
+    <div class="status-card status-processing">
+      <div class="status-icon">⚙️</div>
+      <h4>Processing Order</h4>
+      <p>We're preparing your order for shipment.</p>
+      <div class="status-actions">
+        <p><strong>Available Actions:</strong></p>
+        @for (action of nextActions(); track action) {
+        <button class="btn-action">{{ action }}</button>
+        }
+      </div>
+    </div>
+    } @case ('shipped') {
+    <div class="status-card status-shipped">
+      <div class="status-icon">🚚</div>
+      <h4>Order Shipped</h4>
+      <p>Your order is on its way!</p>
+      <p class="tracking">Tracking #: 1Z999AA10123456784</p>
+      <div class="status-actions">
+        <p><strong>Available Actions:</strong></p>
+        @for (action of nextActions(); track action) {
+        <button class="btn-action">{{ action }}</button>
+        }
+      </div>
+    </div>
+    } @case ('delivered') {
+    <div class="status-card status-delivered">
+      <div class="status-icon">📦</div>
+      <h4>Order Delivered</h4>
+      <p>Your order has been delivered successfully!</p>
+      <div class="status-actions">
+        <p><strong>Available Actions:</strong></p>
+        @for (action of nextActions(); track action) {
+        <button class="btn-action">{{ action }}</button>
+        }
+      </div>
+    </div>
+    } @case ('cancelled') {
+    <div class="status-card status-cancelled">
+      <div class="status-icon">❌</div>
+      <h4>Order Cancelled</h4>
+      <p>This order has been cancelled.</p>
+      <div class="status-actions">
+        <p><strong>Available Actions:</strong></p>
+        @for (action of nextActions(); track action) {
+        <button class="btn-action">{{ action }}</button>
+        }
+      </div>
+    </div>
+    } @default {
+    <div class="status-card">
+      <p>Unknown order status</p>
+    </div>
+    } }
+  </section>
+
+  <!-- ========================================================================
+       Example 6: Subscription Tiers
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>6. Subscription Pricing Tiers</h3>
+    <p class="description">SaaS pricing model with different feature sets per tier.</p>
+
+    <!-- Tier Selector -->
+    <div class="tier-selector">
+      @for (tier of subscriptionTiers; track tier) {
+      <button
+        (click)="setSubscriptionTier(tier)"
+        [class.active]="subscriptionTier() === tier"
+        class="btn-tier"
+      >
+        {{ tier | titlecase }}
+      </button>
+      }
+    </div>
+
+    <!--
+      Switch for subscription tier details
+      Each tier has different features and pricing
+    -->
+    @switch (subscriptionTier()) { @case ('free') {
+    <div class="tier-card tier-free">
+      <h4>Free Plan</h4>
+      <div class="tier-price">$0<span>/month</span></div>
+      <div class="tier-details">
+        <p><strong>Max Users:</strong> {{ subscriptionFeatures().maxUsers }}</p>
+        <p><strong>Storage:</strong> {{ subscriptionFeatures().storage }}</p>
+        <p><strong>Support:</strong> {{ subscriptionFeatures().support }}</p>
+        <div class="tier-features">
+          <h5>Features:</h5>
+          <ul>
+            @for (feature of subscriptionFeatures().features; track feature) {
+            <li>{{ feature }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+    } @case ('basic') {
+    <div class="tier-card tier-basic">
+      <h4>Basic Plan</h4>
+      <div class="tier-price">$9<span>/month</span></div>
+      <div class="tier-details">
+        <p><strong>Max Users:</strong> {{ subscriptionFeatures().maxUsers }}</p>
+        <p><strong>Storage:</strong> {{ subscriptionFeatures().storage }}</p>
+        <p><strong>Support:</strong> {{ subscriptionFeatures().support }}</p>
+        <div class="tier-features">
+          <h5>Features:</h5>
+          <ul>
+            @for (feature of subscriptionFeatures().features; track feature) {
+            <li>{{ feature }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+    } @case ('pro') {
+    <div class="tier-card tier-pro">
+      <span class="popular-badge">Most Popular</span>
+      <h4>Pro Plan</h4>
+      <div class="tier-price">$29<span>/month</span></div>
+      <div class="tier-details">
+        <p><strong>Max Users:</strong> {{ subscriptionFeatures().maxUsers }}</p>
+        <p><strong>Storage:</strong> {{ subscriptionFeatures().storage }}</p>
+        <p><strong>Support:</strong> {{ subscriptionFeatures().support }}</p>
+        <div class="tier-features">
+          <h5>Features:</h5>
+          <ul>
+            @for (feature of subscriptionFeatures().features; track feature) {
+            <li>{{ feature }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+    } @case ('enterprise') {
+    <div class="tier-card tier-enterprise">
+      <h4>Enterprise Plan</h4>
+      <div class="tier-price">Custom<span>pricing</span></div>
+      <div class="tier-details">
+        <p><strong>Max Users:</strong> Unlimited</p>
+        <p><strong>Storage:</strong> {{ subscriptionFeatures().storage }}</p>
+        <p><strong>Support:</strong> {{ subscriptionFeatures().support }}</p>
+        <div class="tier-features">
+          <h5>Features:</h5>
+          <ul>
+            @for (feature of subscriptionFeatures().features; track feature) {
+            <li>{{ feature }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+    } @default {
+    <div class="tier-card">
+      <p>Unknown subscription tier</p>
+    </div>
+    } }
+  </section>
+
+  <!-- ========================================================================
+       Example 7: Day of Week
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>7. Day of Week Schedule</h3>
+    <p class="description">Schedule-based features showing different content per day.</p>
+
+    <!-- Day Selector -->
+    <div class="day-selector">
+      @for (day of daysOfWeek; track day) {
+      <button (click)="setDay(day)" [class.active]="currentDay() === day" class="btn-day">
+        {{ day | titlecase }}
+      </button>
+      }
+    </div>
+
+    <!--
+      Multiple cases can share the same content
+      This demonstrates grouping similar cases
+    -->
+    @switch (currentDay()) { @case ('monday') {
+    <div class="day-card weekday-card">
+      <h4>Monday</h4>
+      <p>Start of the work week! 💼</p>
+      <p class="day-type">Type: {{ dayType() }}</p>
+    </div>
+    } @case ('tuesday') {
+    <div class="day-card weekday-card">
+      <h4>Tuesday</h4>
+      <p>Getting into the groove! 🚀</p>
+      <p class="day-type">Type: {{ dayType() }}</p>
+    </div>
+    } @case ('wednesday') {
+    <div class="day-card weekday-card">
+      <h4>Wednesday</h4>
+      <p>Hump day! Halfway there! 🐪</p>
+      <p class="day-type">Type: {{ dayType() }}</p>
+    </div>
+    } @case ('thursday') {
+    <div class="day-card weekday-card">
+      <h4>Thursday</h4>
+      <p>Almost the weekend! 🎯</p>
+      <p class="day-type">Type: {{ dayType() }}</p>
+    </div>
+    } @case ('friday') {
+    <div class="day-card weekday-card">
+      <h4>Friday</h4>
+      <p>TGIF! Weekend is here! 🎉</p>
+      <p class="day-type">Type: {{ dayType() }}</p>
+    </div>
+    } @case ('saturday') {
+    <div class="day-card weekend-card">
+      <h4>Saturday</h4>
+      <p>Relax and enjoy! 🌴</p>
+      <p class="day-type">Type: {{ dayType() }}</p>
+    </div>
+    } @case ('sunday') {
+    <div class="day-card weekend-card">
+      <h4>Sunday</h4>
+      <p>Rest day before the week! 😴</p>
+      <p class="day-type">Type: {{ dayType() }}</p>
+    </div>
+    } @default {
+    <div class="day-card">
+      <p>Unknown day</p>
+    </div>
+    } }
+  </section>
+
+  <!-- ========================================================================
+       Example 8: Numeric Switch (Rating System)
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>8. Rating System (Numeric Switch)</h3>
+    <p class="description">
+      Demonstrates switch with numeric values. Useful for ratings, scores, or levels.
+    </p>
+
+    <!-- Rating Selector -->
+    <div class="rating-selector">
+      @for (star of [1, 2, 3, 4, 5]; track star) {
+      <button (click)="setRating(star)" [class.active]="rating() === star" class="btn-star">
+        {{ star }} ⭐
+      </button>
+      }
+    </div>
+
+    <!--
+      Switch with numeric values
+      Each rating shows different feedback
+    -->
+    @switch (rating()) { @case (1) {
+    <div class="rating-card rating-1">
+      <div class="rating-stars">⭐</div>
+      <h4>{{ ratingDescription() }}</h4>
+      <p>We're sorry to hear that. How can we improve?</p>
+    </div>
+    } @case (2) {
+    <div class="rating-card rating-2">
+      <div class="rating-stars">⭐⭐</div>
+      <h4>{{ ratingDescription() }}</h4>
+      <p>We appreciate your feedback. We'll work on improvements.</p>
+    </div>
+    } @case (3) {
+    <div class="rating-card rating-3">
+      <div class="rating-stars">⭐⭐⭐</div>
+      <h4>{{ ratingDescription() }}</h4>
+      <p>Thank you! We're glad you had a good experience.</p>
+    </div>
+    } @case (4) {
+    <div class="rating-card rating-4">
+      <div class="rating-stars">⭐⭐⭐⭐</div>
+      <h4>{{ ratingDescription() }}</h4>
+      <p>Excellent! We're happy you enjoyed it!</p>
+    </div>
+    } @case (5) {
+    <div class="rating-card rating-5">
+      <div class="rating-stars">⭐⭐⭐⭐⭐</div>
+      <h4>{{ ratingDescription() }}</h4>
+      <p>Amazing! Thank you for the perfect rating!</p>
+    </div>
+    } @default {
+    <div class="rating-card">
+      <p>Please select a rating</p>
+    </div>
+    } }
+  </section>
+
+  <!-- ========================================================================
+       Best Practices Summary
+       ======================================================================== -->
+  <section class="example-section best-practices">
+    <h3>📚 Best Practices Summary</h3>
+    <ul>
+      <li>✅ Use switch for multiple conditions instead of nested if-else</li>
+      <li>✅ Always include a default case for safety</li>
+      <li>✅ Use union types for type-safe switch expressions</li>
+      <li>✅ Keep case blocks focused and concise</li>
+      <li>✅ Use computed signals for complex switch logic in TypeScript</li>
+      <li>✅ Prefer switch over multiple if-else when you have 3+ conditions</li>
+      <li>✅ Group similar cases when they share the same logic</li>
+      <li>✅ Use switch for enums, string literals, and numeric values</li>
+      <li>✅ Combine switch with signals for reactive state management</li>
+      <li>✅ Document each case with comments for clarity</li>
+    </ul>
+  </section>
+</div>
