@@ -1,0 +1,374 @@
+<!--
+  ============================================================================
+  Control Flow Syntax - Professional Examples
+  ============================================================================
+
+  This template demonstrates the modern loop syntax introduced in Angular 17+
+  which replaces the older *ngFor structural directive.
+
+  Benefits of new syntax over *ngFor:
+  - More readable and intuitive syntax
+  - Better performance (built-in control flow)
+  - Mandatory track function for optimization
+  - Built-in empty state handling
+  - No need to import CommonModule
+
+  See: https://angular.dev/guide/templates/control-flow#for-block
+-->
+
+<div class="for-examples-container">
+  <h2>Loop Control Flow Examples</h2>
+
+  <!-- ========================================================================
+       Example 1: Simple Array Iteration with Track
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>1. Simple Array Iteration</h3>
+    <p class="description">
+      Basic iteration over a string array. The 'track' expression is REQUIRED for performance
+      optimization. It tells Angular how to identify unique items.
+    </p>
+
+    <!--
+      CRITICAL: Always use 'track' to help Angular identify items
+      - For primitives: track by value (track name)
+      - For objects: track by unique id (track item.id)
+      This prevents unnecessary DOM re-renders when data changes
+    -->
+    <ul class="simple-list">
+      @for (name of names(); track name) {
+      <li>
+        <span class="name">{{ name }}</span>
+        <button (click)="removeName(name)" class="btn-remove">Remove</button>
+      </li>
+      } @empty {
+      <!--
+          The empty block is shown when the array is empty
+          Best Practice: Always provide meaningful empty states
+        -->
+      <li class="empty-state">No names in the list. Add some names!</li>
+      }
+    </ul>
+  </section>
+
+  <!-- ========================================================================
+       Example 2: Using Context Variables ($index, $first, $last, etc.)
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>2. Context Variables</h3>
+    <p class="description">
+      Loop provides context variables: $index, $first, $last, $even, $odd, $count. These are useful
+      for conditional styling and numbering.
+    </p>
+
+    <!--
+      Context Variables Available:
+      - $index: Current iteration index (0-based)
+      - $first: true if first item
+      - $last: true if last item
+      - $even: true if even index
+      - $odd: true if odd index
+      - $count: Total number of items
+    -->
+    <div class="scores-list">
+      @for (score of scores(); track $index) {
+      <div
+        class="score-item"
+        [class.even]="$even"
+        [class.odd]="$odd"
+        [class.first]="$first"
+        [class.last]="$last"
+      >
+        <span class="position">#{{ $index + 1 }}</span>
+        <span class="score">{{ score }} points</span>
+        @if ($first) {
+        <span class="badge gold">🥇 Top Score</span>
+        } @else if ($index === 1) {
+        <span class="badge silver">🥈 Second</span>
+        } @else if ($index === 2) {
+        <span class="badge bronze">🥉 Third</span>
+        } @if ($last) {
+        <span class="info">(Last of {{ $count }} scores)</span>
+        }
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 3: Visual Array with Index
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>3. Color Palette</h3>
+    <p class="description">Demonstrating visual iteration with index-based operations.</p>
+
+    <div class="color-palette">
+      @for (color of colors(); track color) {
+      <div class="color-box" [style.background-color]="color" [title]="'Color ' + ($index + 1)">
+        <span class="color-label">{{ $index + 1 }}</span>
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 4: Complex Objects - Product Catalog
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>4. Product Catalog with Filtering</h3>
+    <p class="description">
+      Real-world example: E-commerce product list with category filtering. Best Practice: Use unique
+      IDs for tracking objects.
+    </p>
+
+    <!-- Category Filter -->
+    <div class="filter-controls">
+      <label>Filter by Category:</label>
+      <div class="category-buttons">
+        @for (category of categories(); track category) {
+        <button
+          (click)="setCategory(category)"
+          [class.active]="selectedCategory() === category"
+          class="btn-filter"
+        >
+          {{ category }}
+        </button>
+        }
+      </div>
+    </div>
+
+    <!--
+      Best Practice for Objects: Always track by unique ID
+      This ensures Angular can efficiently update the DOM when items change
+    -->
+    <div class="product-grid">
+      @for (product of filteredProducts(); track product.id) {
+      <div class="product-card" [class.out-of-stock]="!product.inStock">
+        <h4>{{ product.name }}</h4>
+        <p class="price">${{ product.price }}</p>
+        <p class="category">{{ product.category }}</p>
+        <div class="stock-status">
+          @if (product.inStock) {
+          <span class="in-stock">✅ In Stock</span>
+          } @else {
+          <span class="out-of-stock">❌ Out of Stock</span>
+          }
+          <button (click)="toggleStock(product.id)" class="btn-secondary">Toggle</button>
+        </div>
+      </div>
+      } @empty {
+      <div class="empty-state">No products found in this category.</div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 5: User Management Table
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>5. User Management</h3>
+    <p class="description">
+      Admin dashboard example with role-based styling and actions. Demonstrates conditional
+      rendering within loops.
+    </p>
+
+    <table class="user-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--
+          Using $index for row numbering
+          Conditional classes based on user properties
+        -->
+        @for (user of users(); track user.id) {
+        <tr [class.inactive]="!user.active">
+          <td>{{ $index + 1 }}</td>
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <span class="role-badge" [class]="'role-' + user.role">
+              {{ user.role }}
+            </span>
+          </td>
+          <td>
+            @if (user.active) {
+            <span class="status-active">Active</span>
+            } @else {
+            <span class="status-inactive">Inactive</span>
+            }
+          </td>
+          <td class="actions">
+            <button (click)="toggleUserStatus(user.id)" class="btn-small">
+              {{ user.active ? 'Deactivate' : 'Activate' }}
+            </button>
+            <button (click)="deleteUser(user.id)" class="btn-small btn-danger">Delete</button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ========================================================================
+       Example 6: Nested Loops - Tasks with Tags
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>6. Nested Loops</h3>
+    <p class="description">
+      Task list with nested tag arrays. Demonstrates how to handle nested data structures. Shows
+      completed vs incomplete tasks count.
+    </p>
+
+    <div class="task-stats">
+      <strong>Progress:</strong> {{ completedTasksCount() }} / {{ totalTasksCount() }} tasks
+      completed
+    </div>
+
+    <!--
+      Nested Loops: Outer loop for tasks, inner loop for tags
+      Best Practice: Each loop needs its own track expression
+    -->
+    <div class="task-list">
+      @for (task of tasks(); track task.id) {
+      <div
+        class="task-item"
+        [class.completed]="task.completed"
+        [class]="'priority-' + task.priority"
+      >
+        <div class="task-header">
+          <input type="checkbox" [checked]="task.completed" (change)="toggleTask(task.id)" />
+          <span class="task-title" [class.strikethrough]="task.completed">
+            {{ task.title }}
+          </span>
+          <span class="priority-badge">{{ task.priority }}</span>
+        </div>
+
+        <!--
+            Nested Loop: Iterating over tags array
+            Each task can have multiple tags
+          -->
+        <div class="task-tags">
+          @for (tag of task.tags; track tag) {
+          <span class="tag">{{ tag }}</span>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 7: Sorting and Pagination
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>7. Sorting & Pagination</h3>
+    <p class="description">
+      Advanced example combining filtering, sorting, and pagination. Best Practice: Use computed
+      signals for derived data.
+    </p>
+
+    <!-- Sort Control -->
+    <div class="sort-controls">
+      <button (click)="toggleSort()" class="btn-primary">
+        Sort by Price: {{ sortDirection() === 'asc' ? '↑ Low to High' : '↓ High to Low' }}
+      </button>
+    </div>
+
+    <!-- Paginated Product List -->
+    <div class="product-list">
+      @for (product of paginatedProducts(); track product.id) {
+      <div class="product-row">
+        <span class="product-name">{{ product.name }}</span>
+        <span class="product-price">${{ product.price }}</span>
+        <span class="product-category">{{ product.category }}</span>
+      </div>
+      } @empty {
+      <div class="empty-state">No products to display.</div>
+      }
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="pagination">
+      <button (click)="previousPage()" [disabled]="currentPage() === 1" class="btn-secondary">
+        ← Previous
+      </button>
+
+      <span class="page-info">
+        Page {{ currentPage() }} of {{ totalPages() }} ({{ sortedProducts().length }} total items)
+      </span>
+
+      <button
+        (click)="nextPage()"
+        [disabled]="currentPage() === totalPages()"
+        class="btn-secondary"
+      >
+        Next →
+      </button>
+    </div>
+
+    <!-- Page Number Buttons -->
+    <div class="page-numbers">
+      @for (pageNum of []; track pageNum; let i = $index) {
+      <button (click)="goToPage(i + 1)" [class.active]="currentPage() === i + 1" class="btn-page">
+        {{ i + 1 }}
+      </button>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 8: Empty State Handling
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>8. Empty State</h3>
+    <p class="description">
+      Demonstrating the empty block which is shown when the array has no items. This is a built-in
+      feature that replaces the need for separate *ngIf checks.
+    </p>
+
+    <div class="empty-demo">
+      <ul class="demo-list">
+        @for (item of emptyList(); track item) {
+        <li>{{ item }}</li>
+        } @empty {
+        <!--
+            The empty block provides a better UX than showing an empty container
+            Best Practice: Always provide helpful empty states with actions
+          -->
+        <li class="empty-state">
+          <div class="empty-icon">📭</div>
+          <p>This list is empty!</p>
+          <p class="hint">The empty block is automatically shown when there are no items.</p>
+        </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Best Practices Summary
+       ======================================================================== -->
+  <section class="example-section best-practices">
+    <h3>📚 Best Practices Summary</h3>
+    <ul>
+      <li>✅ Always use 'track' - it's REQUIRED and critical for performance</li>
+      <li>✅ Track primitives by value: track item</li>
+      <li>✅ Track objects by unique ID: track item.id</li>
+      <li>✅ Use context variables: $index, $first, $last, $even, $odd, $count</li>
+      <li>✅ Always provide empty blocks for better UX</li>
+      <li>✅ Use computed signals for filtering, sorting, and derived data</li>
+      <li>✅ Keep loop logic simple - move complexity to component</li>
+      <li>✅ For nested loops, each needs its own track expression</li>
+      <li>✅ Prefer new syntax over *ngFor in Angular 17+ projects</li>
+      <li>✅ Use immutable updates (spread operator) to maintain reactivity</li>
+    </ul>
+  </section>
+</div>
