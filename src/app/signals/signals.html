@@ -1,0 +1,487 @@
+<!--
+  ============================================================================
+  Angular Signals - Professional Examples for Zoneless Applications
+  ============================================================================
+
+  This template demonstrates Angular Signals, the foundation of Angular's new
+  reactivity system and essential for zoneless applications.
+
+  Key Concepts:
+  - signal() - Creates a writable signal
+  - computed() - Creates a readonly derived signal
+  - effect() - Runs side effects when signals change
+  - Automatic change detection without Zone.js
+
+  Benefits of Signals:
+  - Fine-grained reactivity
+  - Better performance
+  - Simpler mental model
+  - Zoneless compatibility
+  - Automatic dependency tracking
+
+  See: https://angular.dev/guide/signals
+-->
+
+<div class="signals-examples-container">
+  <h2>Angular Signals Examples</h2>
+
+  <!-- ========================================================================
+       Example 1: Basic Signals (Writable)
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>1. Basic Signals (Writable)</h3>
+    <p class="description">
+      Writable signals are the foundation of reactive state. Use signal() to create mutable state.
+    </p>
+
+    <div class="counter-demo">
+      <div class="counter-display">
+        <span class="counter-value">{{ counter() }}</span>
+      </div>
+
+      <div class="counter-controls">
+        <button (click)="decrementCounter()" class="btn-secondary">-</button>
+        <button (click)="resetCounter()" class="btn-secondary">Reset</button>
+        <button (click)="incrementCounter()" class="btn-primary">+</button>
+      </div>
+
+      <div class="counter-info">
+        <p><strong>Status:</strong> {{ counterStatus() }}</p>
+        <p><strong>Is Even:</strong> {{ isCounterEven() ? 'Yes' : 'No' }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 2: Computed Signals (Readonly)
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>2. Computed Signals (Readonly)</h3>
+    <p class="description">
+      Computed signals derive values from other signals. They are memoized and only recalculate when
+      dependencies change.
+    </p>
+
+    <div class="computed-demo">
+      <div class="computed-values">
+        <div class="value-card">
+          <h4>Original Value</h4>
+          <p class="value">{{ counter() }}</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="value-card computed">
+          <h4>Doubled (Computed)</h4>
+          <p class="value">{{ doubleCounter() }}</p>
+        </div>
+      </div>
+
+      <p class="hint">
+        The doubled value automatically updates when the counter changes. No manual tracking needed!
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 3: User Profile with Computed Signals
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>3. User Profile Management</h3>
+    <p class="description">
+      Real-world example: Managing user profile data with computed display values.
+    </p>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <h4>{{ userDisplayName() }}</h4>
+        <span class="premium-badge" [class.active]="userProfile().premium">
+          {{ userProfile().premium ? 'Premium Member' : 'Free Member' }}
+        </span>
+      </div>
+
+      <div class="profile-details">
+        <p><strong>Email:</strong> {{ userProfile().email }}</p>
+        <p><strong>Age:</strong> {{ userProfile().age }}</p>
+        <p>
+          <strong>Discount Eligible:</strong>
+          {{ isEligibleForDiscount() ? 'Yes ✅' : 'No ❌' }}
+        </p>
+      </div>
+
+      <div class="profile-actions">
+        <button (click)="togglePremium()" class="btn-primary">
+          {{ userProfile().premium ? 'Downgrade' : 'Upgrade' }} to
+          {{ userProfile().premium ? 'Free' : 'Premium' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 4: Shopping Cart with Computed Totals
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>4. Shopping Cart</h3>
+    <p class="description">
+      E-commerce example: Shopping cart with automatic total calculation using computed signals.
+    </p>
+
+    <div class="cart-summary">
+      <h4>{{ cartSummary() }}</h4>
+    </div>
+
+    <div class="cart-items">
+      @for (item of cartItems(); track item.id) {
+      <div class="cart-item">
+        <div class="item-info">
+          <h5>{{ item.name }}</h5>
+          <p class="item-category">{{ item.category }}</p>
+        </div>
+
+        <div class="item-details">
+          <div class="item-quantity">
+            <button
+              (click)="updateQuantity(item.id, item.quantity - 1)"
+              [disabled]="item.quantity <= 1"
+              class="btn-small"
+            >
+              -
+            </button>
+            <span class="quantity">{{ item.quantity }}</span>
+            <button (click)="updateQuantity(item.id, item.quantity + 1)" class="btn-small">
+              +
+            </button>
+          </div>
+
+          <div class="item-price">
+            <span class="unit-price">${{ item.price }}</span>
+            <span class="total-price">${{ item.price * item.quantity }}</span>
+          </div>
+
+          <button (click)="removeFromCart(item.id)" class="btn-remove">Remove</button>
+        </div>
+      </div>
+      } @empty {
+      <div class="empty-cart">
+        <p>Your cart is empty</p>
+      </div>
+      }
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-total">
+        <h4>Total: ${{ cartTotal().toFixed(2) }}</h4>
+        <p class="item-count">{{ cartItemsCount() }} items</p>
+      </div>
+      <button (click)="clearCart()" class="btn-secondary" [disabled]="cartItems().length === 0">
+        Clear Cart
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 5: Form Validation with Computed Signals
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>5. Form Validation</h3>
+    <p class="description">
+      Real-time form validation using computed signals. No manual validation triggering needed!
+    </p>
+
+    <form class="validation-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          [value]="emailInput()"
+          (input)="emailInput.set($any($event.target).value)"
+          class="form-input"
+          [class.valid]="isEmailValid() && emailInput().length > 0"
+          [class.invalid]="!isEmailValid() && emailInput().length > 0"
+        />
+        @if (emailInput().length > 0) {
+        <span class="validation-icon">
+          {{ isEmailValid() ? '✅' : '❌' }}
+        </span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          [value]="passwordInput()"
+          (input)="passwordInput.set($any($event.target).value)"
+          class="form-input"
+        />
+        @if (passwordInput().length > 0) {
+        <div class="password-strength" [class]="'strength-' + passwordStrength().toLowerCase()">
+          Strength: {{ passwordStrength() }}
+        </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          [value]="confirmPasswordInput()"
+          (input)="confirmPasswordInput.set($any($event.target).value)"
+          class="form-input"
+          [class.valid]="passwordsMatch()"
+          [class.invalid]="!passwordsMatch() && confirmPasswordInput().length > 0"
+        />
+        @if (confirmPasswordInput().length > 0) {
+        <span class="validation-icon">
+          {{ passwordsMatch() ? '✅' : '❌' }}
+        </span>
+        }
+      </div>
+
+      <div class="form-validation-summary">
+        @if (formValidation().errors.length > 0) {
+        <div class="validation-errors">
+          <h5>Validation Errors:</h5>
+          <ul>
+            @for (error of formValidation().errors; track error) {
+            <li>{{ error }}</li>
+            }
+          </ul>
+        </div>
+        }
+
+        <button type="submit" class="btn-primary" [disabled]="!formValidation().isValid">
+          {{ formValidation().isValid ? 'Submit ✅' : 'Fix Errors First' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ========================================================================
+       Example 6: API Data Fetching
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>6. API Data Fetching</h3>
+    <p class="description">
+      Managing async data with signals. Handles loading, success, and error states.
+    </p>
+
+    <button (click)="fetchData()" class="btn-primary" [disabled]="apiData().loading">
+      {{ apiData().loading ? 'Loading...' : 'Fetch Data' }}
+    </button>
+
+    <div class="api-response">
+      @if (apiData().loading) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading data...</p>
+      </div>
+      } @else if (apiData().error) {
+      <div class="error-state">
+        <h4>❌ Error</h4>
+        <p>{{ apiData().error }}</p>
+        <button (click)="fetchData()" class="btn-retry">Retry</button>
+      </div>
+      } @else if (apiData().data) {
+      <div class="success-state">
+        <h4>✅ Data Loaded Successfully</h4>
+        <pre>{{ apiData().data | json }}</pre>
+      </div>
+      } @else {
+      <div class="empty-state">
+        <p>Click the button to fetch data</p>
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 7: Signal Composition
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>7. Signal Composition</h3>
+    <p class="description">Combining multiple signals into computed values.</p>
+
+    <div class="name-composition">
+      <div class="name-inputs">
+        <input
+          type="text"
+          [value]="title()"
+          (input)="title.set($any($event.target).value)"
+          placeholder="Title"
+          class="form-input small"
+        />
+        <input
+          type="text"
+          [value]="firstName()"
+          (input)="firstName.set($any($event.target).value)"
+          placeholder="First Name"
+          class="form-input"
+        />
+        <input
+          type="text"
+          [value]="lastName()"
+          (input)="lastName.set($any($event.target).value)"
+          placeholder="Last Name"
+          class="form-input"
+        />
+      </div>
+
+      <div class="name-result">
+        <h4>Full Name (Computed):</h4>
+        <p class="full-name">{{ fullName() }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 8: Dynamic Styling with Signals
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>8. Dynamic Styling</h3>
+    <p class="description">Using computed signals for dynamic CSS variables and theming.</p>
+
+    <div class="theme-controls">
+      <button (click)="toggleTheme()" class="btn-primary">
+        Switch to {{ theme() === 'light' ? 'Dark' : 'Light' }} Theme
+      </button>
+
+      <div class="font-controls">
+        <button (click)="decreaseFontSize()" class="btn-secondary">A-</button>
+        <span class="font-size-display">{{ fontSize() }}px</span>
+        <button (click)="increaseFontSize()" class="btn-secondary">A+</button>
+      </div>
+    </div>
+
+    <div class="theme-preview" [style]="cssVariables()">
+      <h4>Preview</h4>
+      <p>This text adapts to the theme and font size settings.</p>
+      <p>Current theme: {{ theme() }}</p>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Example 9: Todo List with Filtering
+       ======================================================================== -->
+  <section class="example-section">
+    <h3>9. Todo List with Filtering</h3>
+    <p class="description">
+      Advanced example: Todo list with filtering and statistics using computed signals.
+    </p>
+
+    <div class="todo-stats">
+      <div class="stat">
+        <span class="stat-value">{{ todoStats().total }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ todoStats().active }}</span>
+        <span class="stat-label">Active</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ todoStats().completed }}</span>
+        <span class="stat-label">Completed</span>
+      </div>
+    </div>
+
+    <div class="todo-filters">
+      <button
+        (click)="setTodoFilter('all')"
+        [class.active]="todoFilter() === 'all'"
+        class="btn-filter"
+      >
+        All
+      </button>
+      <button
+        (click)="setTodoFilter('active')"
+        [class.active]="todoFilter() === 'active'"
+        class="btn-filter"
+      >
+        Active
+      </button>
+      <button
+        (click)="setTodoFilter('completed')"
+        [class.active]="todoFilter() === 'completed'"
+        class="btn-filter"
+      >
+        Completed
+      </button>
+    </div>
+
+    <div class="todo-list">
+      @for (todo of filteredTodos(); track todo.id) {
+      <div class="todo-item" [class.completed]="todo.completed">
+        <input
+          type="checkbox"
+          [checked]="todo.completed"
+          (change)="toggleTodo(todo.id)"
+          class="todo-checkbox"
+        />
+        <span class="todo-text">{{ todo.text }}</span>
+        <button (click)="removeTodo(todo.id)" class="btn-remove-small">×</button>
+      </div>
+      } @empty {
+      <div class="empty-todos">
+        <p>No todos to display</p>
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Best Practices Summary
+       ======================================================================== -->
+  <section class="example-section best-practices">
+    <h3>📚 Best Practices Summary</h3>
+
+    <div class="practices-grid">
+      <div class="practice-card">
+        <h4>✅ Use signal() for State</h4>
+        <p>Create writable signals for mutable state that needs to trigger updates.</p>
+      </div>
+
+      <div class="practice-card">
+        <h4>✅ Use computed() for Derived Values</h4>
+        <p>Computed signals are memoized and only recalculate when dependencies change.</p>
+      </div>
+
+      <div class="practice-card">
+        <h4>✅ Use effect() for Side Effects</h4>
+        <p>
+          Effects run automatically when dependencies change. Perfect for logging, analytics,
+          localStorage.
+        </p>
+      </div>
+
+      <div class="practice-card">
+        <h4>✅ Immutable Updates</h4>
+        <p>Always use immutable patterns with update() for objects and arrays.</p>
+      </div>
+
+      <div class="practice-card">
+        <h4>✅ Fine-Grained Reactivity</h4>
+        <p>Signals enable precise change detection without Zone.js overhead.</p>
+      </div>
+
+      <div class="practice-card">
+        <h4>✅ Zoneless Compatible</h4>
+        <p>Signals are the foundation for zoneless Angular applications.</p>
+      </div>
+    </div>
+
+    <div class="performance-tip">
+      <h4>💡 Performance Benefits</h4>
+      <p>
+        Signals provide fine-grained reactivity, meaning only the exact parts of your UI that depend
+        on changed signals will update. This eliminates unnecessary change detection cycles and
+        significantly improves performance, especially in large applications.
+      </p>
+      <p>
+        <strong>Zoneless Mode:</strong> With signals, you can run Angular without Zone.js, reducing
+        bundle size and improving runtime performance.
+      </p>
+    </div>
+  </section>
+</div>
