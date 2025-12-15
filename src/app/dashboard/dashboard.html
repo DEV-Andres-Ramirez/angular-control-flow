@@ -1,0 +1,154 @@
+<!--
+  ============================================================================
+  Dashboard - Angular Control Flow & Signals Examples
+  ============================================================================
+
+  This is the main landing page that provides navigation to all example components.
+  It showcases:
+  - Component cards with descriptions
+  - Feature highlights
+  - Statistics
+  - Professional navigation
+
+  Best Practices:
+  - Clean, intuitive navigation
+  - Visual hierarchy
+  - Responsive design
+  - Accessibility
+-->
+
+<div class="dashboard-container">
+  <!-- ========================================================================
+       Header Section
+       ======================================================================== -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <h1 class="app-title">{{ appTitle() }}</h1>
+      <p class="app-subtitle">{{ appSubtitle() }}</p>
+
+      <div class="header-stats">
+        <div class="stat-item">
+          <span class="stat-number">{{ componentCards().length }}</span>
+          <span class="stat-label">Components</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ totalExamples() }}</span>
+          <span class="stat-label">Examples</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Documented</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Component Cards Grid
+       ======================================================================== -->
+  <section class="components-section">
+    <h2 class="section-title">Explore Components</h2>
+    <p class="section-description">
+      Click on any card to explore detailed examples with comprehensive documentation and best
+      practices.
+    </p>
+
+    <div class="component-cards-grid">
+      <!--
+        Iterate through component cards using @for
+        Best Practice: Use track for performance optimization
+      -->
+      @for (card of componentCards(); track card.id) {
+      <a [routerLink]="card.route" class="component-card" [style.border-left-color]="card.color">
+        <div class="card-header">
+          <span class="card-icon">{{ card.icon }}</span>
+          <span class="difficulty-badge" [class]="getDifficultyClass(card.difficulty)">
+            {{ card.difficulty }}
+          </span>
+        </div>
+
+        <h3 class="card-title">{{ card.title }}</h3>
+        <p class="card-subtitle">{{ card.subtitle }}</p>
+        <p class="card-description">{{ card.description }}</p>
+
+        <div class="card-footer">
+          <div class="card-tags">
+            @for (tag of card.tags; track tag) {
+            <span class="tag">{{ tag }}</span>
+            }
+          </div>
+
+          <div class="card-meta">
+            <span class="examples-count">{{ card.examplesCount }} examples</span>
+            <span class="arrow">→</span>
+          </div>
+        </div>
+      </a>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Features Section
+       ======================================================================== -->
+  <section class="features-section">
+    <h2 class="section-title">Why These Examples?</h2>
+    <p class="section-description">
+      Professional, production-ready code examples following Angular best practices.
+    </p>
+
+    <div class="features-grid">
+      @for (feature of features(); track feature.title) {
+      <div class="feature-card">
+        <span class="feature-icon">{{ feature.icon }}</span>
+        <h4 class="feature-title">{{ feature.title }}</h4>
+        <p class="feature-description">{{ feature.description }}</p>
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Technologies Section
+       ======================================================================== -->
+  <section class="technologies-section">
+    <h2 class="section-title">Built With</h2>
+
+    <div class="tech-stack">
+      <div class="tech-item">
+        <span class="tech-icon">🅰️</span>
+        <span class="tech-name">Angular 20</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">📘</span>
+        <span class="tech-name">TypeScript 5.9</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">🎨</span>
+        <span class="tech-name">SCSS</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">⚡</span>
+        <span class="tech-name">Signals</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">🔀</span>
+        <span class="tech-name">Control Flow</span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">🚀</span>
+        <span class="tech-name">Standalone</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="dashboard-footer">
+    <p>Built with ❤️ using Angular 20 and modern best practices</p>
+    <p class="footer-note">
+      All code is fully commented and follows Clean Code principles for educational purposes.
+    </p>
+  </footer>
+</div>
